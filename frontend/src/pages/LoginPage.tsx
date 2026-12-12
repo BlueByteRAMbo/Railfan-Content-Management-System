@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -52,6 +52,14 @@ export default function LoginPage() {
   const { setAuth } = useAuthStore()
   const [showPassword, setShowPassword] = useState(false)
   const [isRegistering, setIsRegistering] = useState(false)
+  // The server decides whether new accounts can be created (REGISTRATION_OPEN)
+  const { data: authConfig } = useQuery({
+    queryKey: ['auth-config'],
+    queryFn: () => authApi.config().then(r => r.data),
+    staleTime: Infinity,
+    retry: 1,
+  })
+  const registrationOpen = authConfig?.registrationOpen ?? false
 
   const { register, handleSubmit, formState: { errors }, reset } = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
@@ -187,6 +195,7 @@ export default function LoginPage() {
             </button>
           </form>
 
+          {(registrationOpen || isRegistering) && (
           <div className="mt-5 text-center">
             <button type="button"
               onClick={() => { setIsRegistering(!isRegistering); reset() }}
@@ -197,6 +206,7 @@ export default function LoginPage() {
               {isRegistering ? 'Already have an account? Sign in' : 'First time here? Create an account'}
             </button>
           </div>
+          )}
         </div>
 
         <p className="text-center text-xs text-slate-700 mt-6">

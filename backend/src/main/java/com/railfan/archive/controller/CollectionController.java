@@ -3,7 +3,7 @@ package com.railfan.archive.controller;
 import com.railfan.archive.dto.response.PagedResponse;
 import com.railfan.archive.dto.response.VideoSummaryResponse;
 import com.railfan.archive.entity.RailCollection;
-import com.railfan.archive.repository.RailCollectionRepository;
+import com.railfan.archive.service.TagCollectionService;
 import com.railfan.archive.service.VideoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.*;
@@ -35,49 +35,34 @@ public class CollectionController {
         "trainNumber", "priority", "createdAt", "durationSeconds", "fileSizeBytes"
     );
 
-    private final RailCollectionRepository collectionRepository;
+    private final TagCollectionService service;
     private final VideoService videoService;
 
     @GetMapping
     public ResponseEntity<List<RailCollection>> getAll() {
-        return ResponseEntity.ok(collectionRepository.findAll(Sort.by("name")));
+        return ResponseEntity.ok(service.listCollections());
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<RailCollection> getById(@PathVariable Long id) {
-        return collectionRepository.findById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        return ResponseEntity.ok(service.getCollection(id));
     }
 
     @PostMapping
     public ResponseEntity<RailCollection> create(@RequestBody Map<String, String> body) {
-        RailCollection col = new RailCollection();
-        col.setName(body.get("name"));
-        col.setDescription(body.get("description"));
-        return ResponseEntity.status(HttpStatus.CREATED).body(collectionRepository.save(col));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(service.createCollection(body.get("name"), body.get("description")));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<RailCollection> update(
-            @PathVariable Long id,
-            @RequestBody Map<String, String> body) {
-        return collectionRepository.findById(id).map(col -> {
-            if (body.containsKey("name"))
-                col.setName(body.get("name"));
-            if (body.containsKey("description"))
-                col.setDescription(body.get("description"));
-            if (body.containsKey("coverThumbnail"))
-                col.setCoverThumbnail(body.get("coverThumbnail"));
-            return ResponseEntity.ok(collectionRepository.save(col));
-        }).orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<RailCollection> update(@PathVariable Long id, @RequestBody Map<String, String> body) {
+        return ResponseEntity.ok(service.updateCollection(
+                id, body.get("name"), body.get("description"), body.get("coverThumbnail")));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        if (!collectionRepository.existsById(id))
-            return ResponseEntity.notFound().build();
-        collectionRepository.deleteById(id);
+        service.deleteCollection(id);
         return ResponseEntity.noContent().build();
     }
 
@@ -88,6 +73,7 @@ public class CollectionController {
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(defaultValue = "recordingDate") String sort,
             @RequestParam(defaultValue = "DESC") String direction) {
+        service.getCollection(id);   // another user's collection → "not found"
         if (!ALLOWED_SORT_FIELDS.contains(sort)) sort = "recordingDate";
         Pageable pageable = PageRequest.of(page, size,
                 Sort.by(Sort.Direction.fromString(direction), sort));

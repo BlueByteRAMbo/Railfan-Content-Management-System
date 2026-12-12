@@ -79,6 +79,14 @@ public class Video {
     @Column(length = 500)
     private String fileName;
 
+    /** Where the footage file lives, relative to the media folder, e.g. 2026/Mathura/VID_0412.mp4 */
+    @Column(length = 1000)
+    private String filePath;
+
+    /** Which drive or device holds it, e.g. SSD-2026-A */
+    @Column(length = 100)
+    private String storageLabel;
+
     /** Video duration in seconds */
     private Long durationSeconds;
 

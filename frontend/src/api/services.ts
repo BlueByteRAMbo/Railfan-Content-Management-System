@@ -12,6 +12,7 @@ import type {
 export const authApi = {
   login:    (data: LoginRequest)    => apiClient.post<AuthResponse>('/api/auth/login', data),
   register: (data: RegisterRequest) => apiClient.post<AuthResponse>('/api/auth/register', data),
+  config:   () => apiClient.get<{ registrationOpen: boolean }>('/api/auth/config'),
 };
 
 // ── Videos ────────────────────────────────────────────────────
@@ -19,6 +20,8 @@ export const videosApi = {
   getAll: (params: VideoFilterParams = {}) =>
     apiClient.get<PagedResponse<VideoSummary>>('/api/videos', { params }),
 
+  fileStatus: (id: number) =>
+    apiClient.get<{ checked: boolean; exists?: boolean }>(`/api/videos/${id}/file-status`),
   getById: (id: number) =>
     apiClient.get<Video>(`/api/videos/${id}`),
 
@@ -94,7 +97,7 @@ export const referenceApi = {
 // ── Tags ──────────────────────────────────────────────────────
 export const tagsApi = {
   getAll:       () => apiClient.get<Tag[]>('/api/tags'),
-  autocomplete: (query: string) => apiClient.get<Tag[]>('/api/tags/autocomplete', { params: { query } }),
+  autocomplete: (query: string) => apiClient.get<Tag[]>('/api/tags/autocomplete', { params: { q: query } }),
   create:       (name: string)  => apiClient.post<Tag>('/api/tags', { name }),
   update:       (id: number, name: string) => apiClient.put<Tag>(`/api/tags/${id}`, { name }),
   delete:       (id: number) => apiClient.delete(`/api/tags/${id}`),

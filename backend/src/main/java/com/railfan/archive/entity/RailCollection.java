@@ -1,5 +1,6 @@
 package com.railfan.archive.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.data.annotation.CreatedDate;
@@ -18,7 +19,7 @@ import java.util.Set;
  * Vande Bharat Collection, Freight Collection, KAVACH Collection, etc.
  */
 @Entity
-@Table(name = "collections")
+@Table(name = "collections", uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "name"}))
 @EntityListeners(AuditingEntityListener.class)
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class RailCollection {
@@ -27,8 +28,14 @@ public class RailCollection {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 200)
+    @Column(nullable = false, length = 200)
     private String name;
+
+    /** Owner: every user has their own tags and collections */
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
 
     @Column(columnDefinition = "TEXT")
     private String description;
@@ -45,6 +52,7 @@ public class RailCollection {
     @Column(nullable = false)
     private LocalDateTime updatedAt;
 
+    @JsonIgnore   // lazy, and would loop back through Video
     @ManyToMany(mappedBy = "collections", fetch = FetchType.LAZY)
     @Builder.Default
     private Set<Video> videos = new HashSet<>();

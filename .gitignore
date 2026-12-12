@@ -36,3 +36,6 @@ frontend/dist/
 # ── JVM crash logs ─────────────────────────────────────────────
 hs_err_pid*.log
 replay_pid*.log
+
+# Database backups
+backups/

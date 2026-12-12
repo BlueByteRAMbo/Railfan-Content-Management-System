@@ -14,3 +14,14 @@ spring:
     show-sql: true
   flyway:
     enabled: false
+
+app:
+  jwt:
+    secret: dev-only-8f3kq2m9x7zv1b5n4c6w0p2lqz-local   # local development only
+  registration:
+    open: true
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true

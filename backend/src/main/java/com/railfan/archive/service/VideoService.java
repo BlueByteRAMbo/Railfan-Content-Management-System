@@ -263,6 +263,8 @@ public class VideoService {
             .scheduledUploadDate(v.getScheduledUploadDate())
             .priority(v.getPriority())
             .fileName(v.getFileName())
+            .filePath(v.getFilePath())
+            .storageLabel(v.getStorageLabel())
             .durationSeconds(v.getDurationSeconds())
             .fileSizeBytes(v.getFileSizeBytes())
             .resolution(v.getResolution())
@@ -377,6 +379,8 @@ public class VideoService {
 
         // Media
         v.setFileName(req.getFileName());
+        v.setFilePath(req.getFilePath());
+        v.setStorageLabel(req.getStorageLabel());
         v.setDurationSeconds(req.getDurationSeconds());
         v.setFileSizeBytes(req.getFileSizeBytes());
         v.setResolution(req.getResolution());

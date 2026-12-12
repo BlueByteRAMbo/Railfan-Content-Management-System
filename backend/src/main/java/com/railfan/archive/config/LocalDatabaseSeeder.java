@@ -89,8 +89,8 @@ public class LocalDatabaseSeeder implements CommandLineRunner {
 
         // 6. Seed Collections
         railCollectionRepository.saveAll(List.of(
-                RailCollection.builder().name("Rajdhani Collection").description("All Rajdhani Express videos").createdAt(now).updatedAt(now).build(),
-                RailCollection.builder().name("Vande Bharat Collection").description("Vande Bharat Express videos").createdAt(now).updatedAt(now).build()
+                RailCollection.builder().user(defaultUser).name("Rajdhani Collection").description("All Rajdhani Express videos").createdAt(now).updatedAt(now).build(),
+                RailCollection.builder().user(defaultUser).name("Vande Bharat Collection").description("Vande Bharat Express videos").createdAt(now).updatedAt(now).build()
         ));
         log.info("Seeded collections");
 

@@ -46,6 +46,8 @@ public class VideoCreateRequest {
 
     // ── Media Details ─────────────────────────────────────────
     private String fileName;
+    private String filePath;
+    private String storageLabel;
     private Long durationSeconds;
     private Long fileSizeBytes;
     private String resolution;

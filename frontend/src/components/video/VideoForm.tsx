@@ -15,6 +15,7 @@ import StationSelect from '../../components/ui/StationSelect';
 import SearchableSelect from '../../components/ui/SearchableSelect';
 import SignalLoader from '../../components/ui/SignalLoader';
 import LocationPickerMap from './LocationPickerMap';
+import { readVideoFileMeta } from '../../utils/videoFileMeta';
 
 // ── Validation Schema ─────────────────────────────────────────
 const schema = z.object({
@@ -30,6 +31,8 @@ const schema = z.object({
   youtubeVideoId:   z.string().optional(),
   description:      z.string().optional(),
   fileName:         z.string().optional(),
+  filePath:         z.string().max(1000).optional(),
+  storageLabel:     z.string().max(100).optional(),
   durationSeconds:  z.coerce.number().optional(),
   fileSizeBytes:    z.coerce.number().optional(),
   resolution:       z.string().optional(),
@@ -680,8 +683,37 @@ export default function VideoForm({
         <SectionTitle>Media Details</SectionTitle>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           <div className="md:col-span-3">
+            <FieldLabel>Fill in from the video file</FieldLabel>
+            <input
+              type="file"
+              accept="video/*"
+              className="form-input"
+              onChange={async (e) => {
+                const file = e.target.files?.[0]
+                if (!file) return
+                const m = await readVideoFileMeta(file)
+                const opts = { shouldDirty: true }
+                setValue('fileName', m.fileName, opts)
+                setValue('fileSizeBytes', m.fileSizeBytes, opts)
+                if (m.durationSeconds) setValue('durationSeconds', m.durationSeconds, opts)
+                if (m.resolution) setValue('resolution', m.resolution, opts)
+              }}
+            />
+            <p className="text-xs opacity-60 mt-1">
+              Reads duration, resolution and size in your browser. Nothing is uploaded. The browser cannot see the folder, so type the path below.
+            </p>
+          </div>
+          <div className="md:col-span-3">
             <FieldLabel>File Name</FieldLabel>
             <input {...register('fileName')} className="form-input font-mono text-sm" placeholder="VID_20250709_143022.mp4" />
+          </div>
+          <div className="md:col-span-2">
+            <FieldLabel>File Path</FieldLabel>
+            <input {...register('filePath')} className="form-input font-mono text-sm" placeholder="2026/Mathura/VID_0412.mp4" />
+          </div>
+          <div>
+            <FieldLabel>Storage Drive</FieldLabel>
+            <input {...register('storageLabel')} className="form-input" placeholder="e.g. SSD-2026-A" />
           </div>
           <div>
             <FieldLabel>Duration (seconds)</FieldLabel>
@@ -699,6 +731,11 @@ export default function VideoForm({
               <option value="1920x1080">1080p (1920×1080)</option>
               <option value="1280x720">720p (1280×720)</option>
               <option value="640x480">480p (640×480)</option>
+              {(() => {
+                const r = watch('resolution')
+                return r && !['3840x2160', '1920x1080', '1280x720', '640x480'].includes(r)
+                  ? <option value={r}>{r.replace('x', '×')}</option> : null
+              })()}
             </select>
           </div>
           <div>
@@ -813,6 +850,8 @@ function mapVideoToForm(v: Partial<Video>): Partial<FormValues> {
     youtubeUrl:      v.youtubeUrl,
     youtubeVideoId:  v.youtubeVideoId,
     fileName:        v.fileName,
+    filePath:        v.filePath,
+    storageLabel:    v.storageLabel,
     durationSeconds: v.durationSeconds,
     fileSizeBytes:   v.fileSizeBytes,
     resolution:      v.resolution,

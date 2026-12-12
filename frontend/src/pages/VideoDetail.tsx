@@ -71,6 +71,13 @@ export default function VideoDetail() {
   const [confirmDelete, setConfirmDelete] = useState(false)
 
   const { data: video, isLoading } = useVideo(Number(id))
+  // Only meaningful when the backend can see the footage folder (APP_MEDIA_ROOT)
+  const { data: fileStatus } = useQuery({
+    queryKey: ['video-file-status', Number(id), video?.filePath],
+    queryFn: () => videosApi.fileStatus(Number(id)).then(r => r.data),
+    enabled: !!video?.filePath,
+    staleTime: 60_000,
+  })
   const updateMutation      = useUpdateVideo(Number(id))
   const deleteMutation      = useDeleteVideo()
   const statusMutation      = useUpdateVideoStatus()
@@ -403,6 +410,13 @@ export default function VideoDetail() {
             </div>
             <div className="space-y-2.5">
               <DetailItem label="File"       value={video.fileName} />
+              <DetailItem label="Path"       value={video.filePath} copyable />
+              <DetailItem label="Drive"      value={video.storageLabel} />
+              {fileStatus?.checked && fileStatus.exists === false && (
+                <p className="flex items-center gap-1.5 text-xs text-amber-400">
+                  <AlertTriangle size={12} /> File not found at this path
+                </p>
+              )}
               <DetailItem label="Resolution" value={video.resolution} />
               <DetailItem label="FPS"        value={video.fps ? `${video.fps} fps` : null} />
             </div>

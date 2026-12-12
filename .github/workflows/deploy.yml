@@ -7,6 +7,9 @@ on:
 jobs:
   test-and-deploy:
     runs-on: ubuntu-latest
+    # Job-level env, so the deploy step's `if` can see it
+    env:
+      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
     steps:
       - uses: actions/checkout@v4
 
@@ -16,6 +19,11 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
 
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
       - name: Build backend (runs H2 tests)
         run: cd backend && mvn clean verify -B
 
@@ -24,6 +32,4 @@ jobs:
 
       - name: Trigger Render deploy
         if: env.RENDER_DEPLOY_HOOK_URL != ''
-        env:
-          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
-        run: curl -X POST "$RENDER_DEPLOY_HOOK_URL"
+        run: curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"

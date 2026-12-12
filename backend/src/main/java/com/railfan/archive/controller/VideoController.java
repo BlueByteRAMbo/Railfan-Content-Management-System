@@ -10,6 +10,10 @@ import com.railfan.archive.enums.UploadStatus;
 import com.railfan.archive.service.VideoService;
 import com.railfan.archive.service.YouTubeService;
 import com.railfan.archive.dto.response.YouTubeMetadataResponse;
+import com.railfan.archive.security.MediaPaths;
+import org.springframework.beans.factory.annotation.Value;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.*;
@@ -49,6 +53,23 @@ public class VideoController {
 
     private final VideoService videoService;
     private final YouTubeService youtubeService;
+
+    /** Folder the backend can read footage from; blank means "don't check" */
+    @Value("${app.media.root:}")
+    private String mediaRoot;
+
+    // ── Footage file check ────────────────────────────────────
+    /** Whether the footage file for this video is still where the archive says. */
+    @GetMapping("/{id}/file-status")
+    public ResponseEntity<Map<String, Object>> fileStatus(@PathVariable Long id) {
+        VideoResponse video = videoService.findById(id);   // throws if it is not the caller's video
+        if (mediaRoot.isBlank() || video.getFilePath() == null || video.getFilePath().isBlank()) {
+            return ResponseEntity.ok(Map.of("checked", false));
+        }
+        boolean present = MediaPaths.resolveInside(Path.of(mediaRoot), video.getFilePath())
+            .map(Files::isRegularFile).orElse(false);
+        return ResponseEntity.ok(Map.of("checked", true, "exists", present));
+    }
 
     // ── Spotter Map ───────────────────────────────────────────
     @GetMapping("/map-points")

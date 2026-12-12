@@ -82,6 +82,8 @@ export interface Video {
 
   // Media
   fileName?: string;
+  filePath?: string;      // relative to the media folder, e.g. 2026/Mathura/VID_0412.mp4
+  storageLabel?: string;  // which drive holds it, e.g. SSD-2026-A
   durationSeconds?: number;
   fileSizeBytes?: number;
   resolution?: string;
@@ -259,6 +261,8 @@ export interface VideoCreateRequest {
   scheduledUploadDate?: string;
   priority: Priority;
   fileName?: string;
+  filePath?: string;      // relative to the media folder, e.g. 2026/Mathura/VID_0412.mp4
+  storageLabel?: string;  // which drive holds it, e.g. SSD-2026-A
   durationSeconds?: number;
   fileSizeBytes?: number;
   resolution?: string;

@@ -20,6 +20,9 @@ public class YouTubeService {
 
     @Cacheable(value = "youtube-meta", key = "#videoId")
     public YouTubeMetadataResponse fetchMetadata(String videoId) {
+        if (videoId == null || !videoId.matches("[A-Za-z0-9_-]{11}")) {
+            return YouTubeMetadataResponse.builder().build();
+        }
         String oembedUrl = "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=" + videoId + "&format=json";
 
         try {
